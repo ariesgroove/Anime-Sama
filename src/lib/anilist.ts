@@ -14,6 +14,29 @@ export interface AnimeSuggestion {
   trailerUrl: string | null;
 }
 
+export const ANIME_GENRES = [
+  "Action",
+  "Adventure",
+  "Comedy",
+  "Drama",
+  "Ecchi",
+  "Fantasy",
+  "Horror",
+  "Mahou Shoujo",
+  "Mecha",
+  "Music",
+  "Mystery",
+  "Psychological",
+  "Romance",
+  "Sci-Fi",
+  "Slice of Life",
+  "Sports",
+  "Supernatural",
+  "Thriller",
+] as const;
+
+export type AnimeGenre = (typeof ANIME_GENRES)[number];
+
 export type AnimeSuggestionsResult =
   | { status: "success"; anime: AnimeSuggestion[] }
   | { status: "error"; message: string };
@@ -39,9 +62,9 @@ const ANIME_FIELDS = `
   trailer { site id }
 `;
 const ANIME_LIST_QUERY = `
-  query AnimeList($page: Int!, $perPage: Int!, $search: String, $sort: [MediaSort!]!) {
+  query AnimeList($page: Int!, $perPage: Int!, $search: String, $genres: [String], $sort: [MediaSort!]!) {
     Page(page: $page, perPage: $perPage) {
-      media(type: ANIME, sort: $sort, isAdult: false, search: $search) {
+      media(type: ANIME, sort: $sort, isAdult: false, search: $search, genre_in: $genres) {
         ${ANIME_FIELDS}
       }
     }
@@ -257,12 +280,14 @@ function getUserFacingError(error: unknown): string {
 
 async function fetchAnimeList(
   search: string | null,
+  genre: AnimeGenre | null,
 ): Promise<AnimeSuggestionsResult> {
   try {
     const payload = await requestAniList(ANIME_LIST_QUERY, {
       page: 1,
-      perPage: search ? 18 : 6,
+      perPage: search || genre ? 18 : 6,
       search,
+      genres: genre ? [genre] : null,
       sort: [search ? "SEARCH_MATCH" : "TRENDING_DESC"],
     });
     const media = asRecord(asRecord(payload)?.data);
@@ -307,7 +332,7 @@ async function fetchAnimeList(
 export async function getAnimeSuggestions(): Promise<AnimeSuggestionsResult> {
   "use cache";
 
-  const result = await fetchAnimeList(null);
+  const result = await fetchAnimeList(null, null);
   if (result.status === "success") {
     cacheLife("hours");
   } else {
@@ -318,11 +343,12 @@ export async function getAnimeSuggestions(): Promise<AnimeSuggestionsResult> {
 
 export async function searchAnime(
   query: string,
+  genre: AnimeGenre | null = null,
 ): Promise<AnimeSuggestionsResult> {
   "use cache";
 
   const normalizedQuery = query.trim().slice(0, 100);
-  const result = await fetchAnimeList(normalizedQuery || null);
+  const result = await fetchAnimeList(normalizedQuery || null, genre);
   if (result.status === "success") {
     cacheLife("hours");
   } else {

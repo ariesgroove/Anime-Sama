@@ -3,10 +3,10 @@ import AnimeCardGrid from "@/components/anime-card-grid";
 import AnimeSearchForm from "@/components/anime-search-form";
 import SiteFooter from "@/components/site-footer";
 import SiteHeader from "@/components/site-header";
-import { searchAnime } from "@/lib/anilist";
+import { ANIME_GENRES, searchAnime } from "@/lib/anilist";
 
 interface CataloguePageProps {
-  searchParams: Promise<{ q?: string | string[] }>;
+  searchParams: Promise<{ q?: string | string[]; genre?: string | string[] }>;
 }
 
 export default async function CataloguePage({
@@ -14,7 +14,8 @@ export default async function CataloguePage({
 }: CataloguePageProps) {
   const params = await searchParams;
   const query = typeof params.q === "string" ? params.q.trim().slice(0, 100) : "";
-  const result = await searchAnime(query);
+  const genre = ANIME_GENRES.find((item) => item === params.genre) ?? null;
+  const result = await searchAnime(query, genre);
 
   return (
     <>
@@ -38,10 +39,18 @@ export default async function CataloguePage({
           <div className="suggestions-heading">
             <div>
               <p className="eyebrow">
-                {query ? "Résultats de recherche" : "En cours de diffusion"}
+                {query
+                  ? "Résultats de recherche"
+                  : genre
+                    ? "Sélection par genre"
+                    : "En cours de diffusion"}
               </p>
               <h2 id="results-title">
-                {query ? `Pour « ${query} »` : "À découvrir maintenant"}
+                {query
+                  ? `Pour « ${query} »`
+                  : genre
+                    ? genre
+                    : "À découvrir maintenant"}
               </h2>
             </div>
             {result.status === "success" && (
@@ -50,6 +59,24 @@ export default async function CataloguePage({
               </span>
             )}
           </div>
+
+          <form action="/catalogue" className="genre-filter-form" method="get">
+            {query && <input name="q" type="hidden" value={query} />}
+            <label htmlFor="catalogue-genre">Genre</label>
+            <select
+              defaultValue={genre ?? ""}
+              id="catalogue-genre"
+              name="genre"
+            >
+              <option value="">Tous les genres</option>
+              {ANIME_GENRES.map((item) => (
+                <option key={item} value={item}>
+                  {item}
+                </option>
+              ))}
+            </select>
+            <button type="submit">Filtrer</button>
+          </form>
 
           {result.status === "error" ? (
             <div className="feedback-panel" role="alert">
@@ -65,11 +92,11 @@ export default async function CataloguePage({
             <div className="feedback-panel" role="status">
               <div>
                 <h3>Aucun anime trouvé.</h3>
-                <p>Essaie un autre titre ou explore les anime en cours.</p>
+                <p>Essaie un autre titre ou sélectionne un autre genre.</p>
               </div>
-              {query && (
+                {(query || genre) && (
                 <Link className="feedback-link" href="/catalogue">
-                  Voir les tendances
+                    Réinitialiser la recherche
                 </Link>
               )}
             </div>

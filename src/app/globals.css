@@ -1188,6 +1188,55 @@ a:focus-visible {
   gap: 18px;
 }
 
+.genre-filter-form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 22px;
+  color: var(--muted);
+  font-family: "Courier New", monospace;
+  font-size: 11px;
+}
+
+.genre-filter-form select,
+.genre-filter-form button {
+  min-height: 42px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  font: inherit;
+}
+
+.genre-filter-form select {
+  min-width: 190px;
+  padding: 0 34px 0 12px;
+  background: var(--paper-light);
+  color: var(--ink);
+}
+
+.genre-filter-form button {
+  padding: 0 16px;
+  background: var(--ink);
+  color: var(--paper-light);
+  cursor: pointer;
+  font-weight: 700;
+  text-transform: uppercase;
+  transition:
+    background-color 180ms ease,
+    border-color 180ms ease;
+}
+
+.genre-filter-form button:hover {
+  border-color: var(--accent-dark);
+  background: var(--accent-dark);
+}
+
+.genre-filter-form select:focus-visible,
+.genre-filter-form button:focus-visible {
+  outline: 2px solid var(--accent-dark);
+  outline-offset: 3px;
+}
+
 .empty-favorites {
   display: flex;
   min-height: 320px;
