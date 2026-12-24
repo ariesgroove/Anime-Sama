@@ -84,15 +84,19 @@ export default async function AnimePage({ params }: AnimePageProps) {
               <p>{anime.synopsis || "Aucun synopsis n’est disponible."}</p>
             </section>
 
-            {anime.trailerUrl && (
-              <a
-                className="primary-link"
-                href={anime.trailerUrl}
-                rel="noopener noreferrer"
-                target="_blank"
-              >
-                Voir la bande-annonce <span aria-hidden="true">↗</span>
-              </a>
+            {getYouTubeEmbedUrl(anime.trailerUrl) && (
+              <section aria-labelledby="trailer-title" className="trailer-section">
+                <h2 id="trailer-title">Bande-annonce</h2>
+                <iframe
+                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                  allowFullScreen
+                  className="trailer-player"
+                  loading="lazy"
+                  referrerPolicy="strict-origin-when-cross-origin"
+                  src={getYouTubeEmbedUrl(anime.trailerUrl) ?? undefined}
+                  title={`Bande-annonce de ${anime.title}`}
+                />
+              </section>
             )}
           </div>
         </article>
@@ -100,6 +104,26 @@ export default async function AnimePage({ params }: AnimePageProps) {
       <SiteFooter />
     </>
   );
+}
+
+function getYouTubeEmbedUrl(trailerUrl: string | null): string | null {
+  if (!trailerUrl) {
+    return null;
+  }
+
+  try {
+    const url = new URL(trailerUrl);
+    const videoId = url.searchParams.get("v");
+
+    return url.hostname === "www.youtube.com" &&
+      url.pathname === "/watch" &&
+      videoId &&
+      /^[\w-]{11}$/.test(videoId)
+      ? `https://www.youtube-nocookie.com/embed/${videoId}`
+      : null;
+  } catch {
+    return null;
+  }
 }
 
 function AnimeUnavailable({ message }: { message: string }) {
